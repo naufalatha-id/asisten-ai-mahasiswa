@@ -1,0 +1,11 @@
+.env
+*.db
+*.db-journal
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+data/
+.pytest_cache/
+.DS_Store

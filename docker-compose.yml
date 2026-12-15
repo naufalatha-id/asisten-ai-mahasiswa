@@ -1,0 +1,49 @@
+services:
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: asisten-waha
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - WHATSAPP_HOOK_URL=http://bot-backend:8000/webhook
+      - WHATSAPP_HOOK_EVENTS=message
+      - WHATSAPP_START_SESSION=${WAHA_SESSION:-default}
+      - WHATSAPP_RESTART_ALL_SESSIONS=True
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - TZ=${TIMEZONE:-Asia/Jakarta}
+    volumes:
+      - waha_sessions:/app/.sessions
+    networks:
+      - asisten-network
+
+  bot-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: asisten-bot-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - WAHA_API_URL=http://waha:3000
+      - DATABASE_URL=${DATABASE_URL}
+      - TZ=${TIMEZONE:-Asia/Jakarta}
+    volumes:
+      - bot_data:/app/data
+    depends_on:
+      - waha
+    networks:
+      - asisten-network
+
+volumes:
+  waha_sessions:
+  bot_data:
+
+networks:
+  asisten-network:
+    driver: bridge
